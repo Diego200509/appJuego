@@ -34,9 +34,13 @@ function isMobileDevice() {
 // Ajustar canvas para móviles
 function resizeCanvas() {
     const isMobile = isMobileDevice();
-    if (isMobile) {
+    if (isMobile && mobileControls) {
+        // Calcular espacio disponible (altura total - HUD - controles)
+        const hudHeight = 60; // Altura aproximada del HUD
+        const controlsHeight = 100; // Altura de los controles
+        const availableHeight = window.innerHeight - hudHeight - controlsHeight;
         const maxWidth = window.innerWidth;
-        const maxHeight = window.innerHeight * 0.6; // 60% de la altura de la pantalla
+        const maxHeight = availableHeight;
         
         // Mantener proporción 16:10 (800:500)
         const aspectRatio = 800 / 500;
@@ -50,19 +54,32 @@ function resizeCanvas() {
         
         canvas.style.width = newWidth + 'px';
         canvas.style.height = newHeight + 'px';
+        canvas.style.maxWidth = '100%';
+        canvas.style.display = 'block';
+        canvas.style.margin = '0 auto';
         
         // Mostrar controles móviles
-        mobileControls.classList.remove("hidden");
+        if (mobileControls) {
+            mobileControls.classList.remove("hidden");
+        }
     } else {
         canvas.style.width = '';
         canvas.style.height = '';
-        mobileControls.classList.add("hidden");
+        canvas.style.maxWidth = '';
+        canvas.style.margin = '';
+        if (mobileControls) {
+            mobileControls.classList.add("hidden");
+        }
     }
 }
 
-// Prevenir zoom en doble toque
+// Prevenir zoom en doble toque (solo en el canvas, no en botones)
 let lastTouchEnd = 0;
 document.addEventListener('touchend', (e) => {
+    // No prevenir en botones o elementos interactivos
+    if (e.target.closest('button') || e.target.closest('#mobile-controls')) {
+        return;
+    }
     const now = Date.now();
     if (now - lastTouchEnd <= 300) {
         e.preventDefault();
@@ -319,54 +336,68 @@ btnRestart.addEventListener("click", () => {
 });
 
 // ---------- CONTROLES MÓVILES ----------
-if (btnLeft && btnRight && btnShoot) {
+function setupMobileControls() {
+    if (!btnLeft || !btnRight || !btnShoot) return;
+    
     // Botón izquierda
-    btnLeft.addEventListener("touchstart", (e) => {
+    const handleLeftStart = (e) => {
         e.preventDefault();
+        e.stopPropagation();
         player.moveLeft = true;
         if (!audioContext) initAudio();
-    });
-    btnLeft.addEventListener("touchend", (e) => {
+    };
+    
+    const handleLeftEnd = (e) => {
         e.preventDefault();
+        e.stopPropagation();
         player.moveLeft = false;
-    });
-    btnLeft.addEventListener("mousedown", () => {
-        player.moveLeft = true;
-        if (!audioContext) initAudio();
-    });
-    btnLeft.addEventListener("mouseup", () => {
-        player.moveLeft = false;
-    });
+    };
+    
+    btnLeft.addEventListener("touchstart", handleLeftStart, { passive: false });
+    btnLeft.addEventListener("touchend", handleLeftEnd, { passive: false });
+    btnLeft.addEventListener("touchcancel", handleLeftEnd, { passive: false });
+    btnLeft.addEventListener("mousedown", handleLeftStart);
+    btnLeft.addEventListener("mouseup", handleLeftEnd);
+    btnLeft.addEventListener("mouseleave", handleLeftEnd);
     
     // Botón derecha
-    btnRight.addEventListener("touchstart", (e) => {
+    const handleRightStart = (e) => {
         e.preventDefault();
+        e.stopPropagation();
         player.moveRight = true;
         if (!audioContext) initAudio();
-    });
-    btnRight.addEventListener("touchend", (e) => {
+    };
+    
+    const handleRightEnd = (e) => {
         e.preventDefault();
+        e.stopPropagation();
         player.moveRight = false;
-    });
-    btnRight.addEventListener("mousedown", () => {
-        player.moveRight = true;
-        if (!audioContext) initAudio();
-    });
-    btnRight.addEventListener("mouseup", () => {
-        player.moveRight = false;
-    });
+    };
+    
+    btnRight.addEventListener("touchstart", handleRightStart, { passive: false });
+    btnRight.addEventListener("touchend", handleRightEnd, { passive: false });
+    btnRight.addEventListener("touchcancel", handleRightEnd, { passive: false });
+    btnRight.addEventListener("mousedown", handleRightStart);
+    btnRight.addEventListener("mouseup", handleRightEnd);
+    btnRight.addEventListener("mouseleave", handleRightEnd);
     
     // Botón disparar
-    btnShoot.addEventListener("touchstart", (e) => {
+    const handleShoot = (e) => {
         e.preventDefault();
+        e.stopPropagation();
         shoot();
         if (!audioContext) initAudio();
-    });
-    btnShoot.addEventListener("click", (e) => {
-        e.preventDefault();
-        shoot();
-        if (!audioContext) initAudio();
-    });
+    };
+    
+    btnShoot.addEventListener("touchstart", handleShoot, { passive: false });
+    btnShoot.addEventListener("click", handleShoot);
+}
+
+// Configurar controles cuando el DOM esté listo
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupMobileControls);
+} else {
+    setupMobileControls();
 }
 
 // Ajustar canvas al cargar y al redimensionar
