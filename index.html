@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Alien Shapes Attack</title>
+    <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+    <div id="hud">
+        <div>Objetivo: <span id="targetShape">CÍRCULO</span></div>
+        <div>Puntaje: <span id="score">0</span></div>
+        <div>Mejor puntaje: <span id="bestScore">0</span></div>
+        <div>Vidas: <span id="lives">3</span></div>
+    </div>
+
+    <canvas id="game" width="800" height="500"></canvas>
+
+    <div id="overlay" class="hidden">
+        <div class="overlay-content">
+            <h2 id="overlay-title">Juego terminado</h2>
+            <p id="overlay-text"></p>
+            <button id="btn-restart">Jugar de nuevo</button>
+        </div>
+    </div>
+
+    <div id="question-overlay" class="hidden">
+        <div class="overlay-content">
+            <h2>Pregunta rápida</h2>
+            <p id="question-text"></p>
+            <div id="question-options"></div>
+        </div>
+    </div>
+
+    <div id="message-overlay" class="hidden">
+        <div class="overlay-content">
+            <h2 id="message-title"></h2>
+            <p id="message-text"></p>
+            <button id="btn-message-ok">Continuar</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+
+</html>
