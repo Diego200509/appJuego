@@ -3,6 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Alien Shapes Attack</title>
     <link rel="stylesheet" href="styles.css" />
 </head>
@@ -16,6 +17,15 @@
     </div>
 
     <canvas id="game" width="800" height="500"></canvas>
+
+    <!-- Controles táctiles para móviles -->
+    <div id="mobile-controls" class="hidden">
+        <div id="movement-controls">
+            <button id="btn-left" class="control-btn">←</button>
+            <button id="btn-right" class="control-btn">→</button>
+        </div>
+        <button id="btn-shoot" class="control-btn shoot-btn">DISPARAR</button>
+    </div>
 
     <div id="overlay" class="hidden">
         <div class="overlay-content">

@@ -12,6 +12,11 @@ body {
     flex-direction: column;
     align-items: center;
     padding-top: 10px;
+    overflow-x: hidden;
+    touch-action: manipulation;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 #hud {
@@ -19,11 +24,35 @@ body {
     gap: 20px;
     margin-bottom: 10px;
     font-size: 1.1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 10px;
+}
+
+@media (max-width: 768px) {
+    #hud {
+        font-size: 0.9rem;
+        gap: 10px;
+    }
+    
+    #hud > div {
+        font-size: 0.85rem;
+    }
 }
 
 #game {
     border: 2px solid #3af;
     background: radial-gradient(circle at top, #112244, #020916);
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+@media (max-width: 768px) {
+    #game {
+        width: 100vw;
+        max-height: 60vh;
+    }
 }
 
 
@@ -52,6 +81,16 @@ body {
     text-align: center;
     box-shadow: 0 0 20px #0ff;
     max-width: 400px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+    .overlay-content {
+        padding: 15px 20px;
+        max-width: 95%;
+    }
 }
 
 .overlay-content h2 {
@@ -105,4 +144,87 @@ button:hover {
 
 #question-options button:hover {
     background: #3cf;
+}
+
+/* Controles móviles */
+#mobile-controls {
+    position: fixed;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 20px;
+    z-index: 1000;
+    pointer-events: none;
+}
+
+#mobile-controls.hidden {
+    display: none;
+}
+
+#movement-controls {
+    display: flex;
+    gap: 15px;
+    pointer-events: auto;
+}
+
+.control-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(0, 170, 255, 0.8);
+    color: #fff;
+    border: 2px solid #0ff;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+    transition: all 0.1s;
+}
+
+.control-btn:active {
+    transform: scale(0.9);
+    background: rgba(0, 170, 255, 1);
+}
+
+.shoot-btn {
+    width: auto;
+    min-width: 100px;
+    height: 60px;
+    border-radius: 30px;
+    padding: 0 20px;
+    font-size: 1rem;
+    pointer-events: auto;
+}
+
+@media (max-width: 480px) {
+    .control-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+    }
+    
+    .shoot-btn {
+        min-width: 80px;
+        height: 50px;
+        font-size: 0.9rem;
+        padding: 0 15px;
+    }
+    
+    #mobile-controls {
+        bottom: 10px;
+        padding: 0 10px;
+    }
+    
+    #movement-controls {
+        gap: 10px;
+    }
 }

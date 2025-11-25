@@ -20,6 +20,63 @@ const messageTitle = document.getElementById("message-title");
 const messageText = document.getElementById("message-text");
 const btnMessageOk = document.getElementById("btn-message-ok");
 
+const mobileControls = document.getElementById("mobile-controls");
+const btnLeft = document.getElementById("btn-left");
+const btnRight = document.getElementById("btn-right");
+const btnShoot = document.getElementById("btn-shoot");
+
+// ---------- DETECCIÓN DE MÓVIL ----------
+function isMobileDevice() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || 
+           (window.innerWidth <= 768);
+}
+
+// Ajustar canvas para móviles
+function resizeCanvas() {
+    const isMobile = isMobileDevice();
+    if (isMobile) {
+        const maxWidth = window.innerWidth;
+        const maxHeight = window.innerHeight * 0.6; // 60% de la altura de la pantalla
+        
+        // Mantener proporción 16:10 (800:500)
+        const aspectRatio = 800 / 500;
+        let newWidth = maxWidth;
+        let newHeight = newWidth / aspectRatio;
+        
+        if (newHeight > maxHeight) {
+            newHeight = maxHeight;
+            newWidth = newHeight * aspectRatio;
+        }
+        
+        canvas.style.width = newWidth + 'px';
+        canvas.style.height = newHeight + 'px';
+        
+        // Mostrar controles móviles
+        mobileControls.classList.remove("hidden");
+    } else {
+        canvas.style.width = '';
+        canvas.style.height = '';
+        mobileControls.classList.add("hidden");
+    }
+}
+
+// Prevenir zoom en doble toque
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) {
+        e.preventDefault();
+    }
+    lastTouchEnd = now;
+}, false);
+
+// Prevenir scroll en canvas
+canvas.addEventListener('touchmove', (e) => {
+    if (e.target === canvas) {
+        e.preventDefault();
+    }
+}, { passive: false });
+
 // ---------- SISTEMA DE SONIDOS ----------
 let audioContext = null;
 
@@ -259,6 +316,63 @@ document.addEventListener("keyup", (e) => {
 btnRestart.addEventListener("click", () => {
     resetGame();
     overlay.classList.add("hidden");
+});
+
+// ---------- CONTROLES MÓVILES ----------
+if (btnLeft && btnRight && btnShoot) {
+    // Botón izquierda
+    btnLeft.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        player.moveLeft = true;
+        if (!audioContext) initAudio();
+    });
+    btnLeft.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        player.moveLeft = false;
+    });
+    btnLeft.addEventListener("mousedown", () => {
+        player.moveLeft = true;
+        if (!audioContext) initAudio();
+    });
+    btnLeft.addEventListener("mouseup", () => {
+        player.moveLeft = false;
+    });
+    
+    // Botón derecha
+    btnRight.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        player.moveRight = true;
+        if (!audioContext) initAudio();
+    });
+    btnRight.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        player.moveRight = false;
+    });
+    btnRight.addEventListener("mousedown", () => {
+        player.moveRight = true;
+        if (!audioContext) initAudio();
+    });
+    btnRight.addEventListener("mouseup", () => {
+        player.moveRight = false;
+    });
+    
+    // Botón disparar
+    btnShoot.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        shoot();
+        if (!audioContext) initAudio();
+    });
+    btnShoot.addEventListener("click", (e) => {
+        e.preventDefault();
+        shoot();
+        if (!audioContext) initAudio();
+    });
+}
+
+// Ajustar canvas al cargar y al redimensionar
+window.addEventListener("resize", resizeCanvas);
+window.addEventListener("orientationchange", () => {
+    setTimeout(resizeCanvas, 100);
 });
 
 // ---------- LÓGICA DEL JUEGO ----------
@@ -546,5 +660,6 @@ function loop(timestamp) {
 }
 
 // Iniciar
+resizeCanvas();
 resetGame();
 requestAnimationFrame(loop);
